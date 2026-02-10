@@ -1,0 +1,1420 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><meta name='viewport' content='width=device-width, initial-scale=1'/><meta name='viewport' content='width=device-width, initial-scale=1'/><meta name='viewport' content='width=device-width, initial-scale=1'/><meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SUPPORTY V3</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" type="image/x-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2zBGIIdmliH4lmOjSvWjcOzI3nEOZpvqa64-AM-1ElyJy_ptd0Ww-Hwak&s=10">
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card-radius:12px;
+      --glass: rgba(255,255,255,0.06);
+      --text-color: #102a43;
+      --header-color: #0b2545;
+      --card-bg: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(250,250,250,0.9));
+      --card-border: rgba(255,255,255,0.3);
+      --shadow-color: rgba(10,20,40,0.08);
+    }
+    
+    html,body{height:100%;margin:0;background:var(--bg);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;color:var(--text-color)}
+    
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.02) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    .signature {
+      position: fixed;
+      bottom: 15px;
+      left: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 1000;
+      background: rgba(255,255,255,0.9);
+      padding: 6px 12px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      animation: signatureFloat 6s ease-in-out infinite;
+    }
+    
+    @keyframes signatureFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    
+    .signature img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(11, 111, 165, 0.2);
+    }
+    .signature span {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0b2545;
+      background: linear-gradient(45deg, #0b6fa5, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .bubble {
+      position: fixed;
+      pointer-events: none;
+      border-radius: 50%;
+      animation: bubble-float 1.5s ease-out forwards;
+      z-index: 1000;
+      filter: blur(0.5px);
+    }
+    
+    @keyframes bubble-float {
+      0% {
+        transform: translate(0, 0) scale(0.3) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx, 0), var(--ty, -100px)) scale(1.5) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    
+    .wrap{max-width:1800px;margin:20px auto;padding:15px;position:relative;z-index:1;}
+    header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
+    h1{font-size:24px;margin:0;color:var(--header-color);font-weight:800;background:linear-gradient(45deg, #0b6fa5, #10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    
+    .language-toggle {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      width: 35px;
+      height: 35px;
+      background: var(--card-bg);
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px var(--shadow-color);
+      border: 1px solid var(--card-border);
+      font-size: 14px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+    
+    .language-toggle:hover {
+      transform: scale(1.1) rotate(15deg);
+    }
+    
+    .groups{
+      column-count: 5;
+      column-gap: 15px;
+      background: transparent;
+      border-radius: 12px;
+      overflow: visible;
+      box-shadow: 0 8px 25px var(--shadow-color);
+      padding: 15px;
+      min-height: 600px;
+      max-height: none;
+    }
+    
+    .group{
+      break-inside: avoid;
+      margin-bottom: 15px;
+      padding: 15px;
+      background: var(--bg);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      border: 2px solid transparent;
+      box-sizing: border-box;
+      cursor: grab;
+      transition: all 0.3s ease;
+      position: relative;
+      user-select: none;
+      height: fit-content;
+      min-height: auto;
+      max-height: none;
+    }
+    
+    .group:active {
+      cursor: grabbing;
+    }
+    
+    .group.dragging {
+      opacity: 0.7;
+      transform: rotate(5deg);
+      border: 2px dashed rgba(11, 111, 165, 0.5);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .group.drop-zone {
+      border: 2px dashed #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+    
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(11, 111, 165, 0.1);
+    }
+    
+    .drag-handle {
+      cursor: grab;
+      padding: 5px;
+      border-radius: 6px;
+      transition: background 0.3s ease;
+      color: var(--header-color);
+      font-weight: bold;
+    }
+    
+    .drag-handle:hover {
+      background: rgba(11, 111, 165, 0.1);
+    }
+    
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+    
+    .g-Rate{--c1:#2563eb;--c2:#3b82f6;--bg:linear-gradient(135deg,rgba(37,99,235,0.12),rgba(59,130,246,0.08))}
+    .g-Internet{--c1:#059669;--c2:#10b981;--bg:linear-gradient(135deg,rgba(5,150,105,0.12),rgba(16,185,129,0.08))}
+    .g-Service{--c1:#7c3aed;--c2:#8b5cf6;--bg:linear-gradient(135deg,rgba(124,58,237,0.12),rgba(139,92,246,0.08))}
+    .g-Deal{--c1:#dc2626;--c2:#ef4444;--bg:linear-gradient(135deg,rgba(220,38,38,0.12),rgba(239,68,68,0.08))}
+    .g-Comp{--c1:#ea580c;--c2:#f97316;--bg:linear-gradient(135deg,rgba(234,88,12,0.12),rgba(249,115,22,0.08))}
+    .g-Follow{--c1:#db2777;--c2:#ec4899;--bg:linear-gradient(135deg,rgba(219,39,119,0.12),rgba(236,72,153,0.08))}
+    .g-Problem{--c1:#b45309;--c2:#d97706;--bg:linear-gradient(135deg,rgba(180,83,9,0.12),rgba(217,119,6,0.08))}
+    .g-Promo{--c1:#0d9488;--c2:#14b8a6;--bg:linear-gradient(135deg,rgba(13,148,136,0.12),rgba(20,184,166,0.08))}
+    .g-Balance{--c1:#7e22ce;--c2:#9333ea;--bg:linear-gradient(135deg,rgba(126,34,206,0.12),rgba(147,51,234,0.08))}
+    .g-General{--c1:#475569;--c2:#64748b;--bg:linear-gradient(135deg,rgba(71,85,105,0.12),rgba(100,116,139,0.08))}
+    
+    .group{background:var(--bg);}
+    .group .ico{background:linear-gradient(45deg,var(--c1),var(--c2));}
+    
+    .group h2{
+      margin:0;
+      font-size:14px;
+      color:var(--header-color);
+      letter-spacing:0.6px;
+      font-weight:700;
+    }
+    
+    .cards{display:grid;grid-template-columns:1fr;gap:8px;max-height:none;overflow:visible}
+    
+    .card{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:10px 12px;
+      border-radius:8px;
+      background:var(--card-bg);
+      cursor:pointer;
+      border:1px solid rgba(8,20,40,0.06);
+      transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position:relative;
+      overflow:hidden;
+    }
+    
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.6s;
+    }
+    
+    .card:hover::before {
+      left: 100%;
+    }
+    
+    .card:hover{
+      transform:translateY(-2px) scale(1.02);
+      box-shadow:0 8px 20px rgba(16,42,74,0.15);
+      border-color:rgba(11, 111, 165, 0.2);
+    }
+    
+    .card:active {
+      transform: scale(0.98);
+    }
+    
+    .label{display:flex;gap:10px;align-items:center}
+    .ico{
+      width:32px;
+      height:32px;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:13px;
+      color:white;
+      flex-shrink:0;
+      box-shadow:0 4px 12px rgba(11,40,76,0.15);
+      transition: transform 0.3s ease;
+    }
+    
+    .card:hover .ico {
+      transform: scale(1.1) rotate(5deg);
+    }
+    
+    .name{font-weight:600;color:var(--header-color);font-size:13px;}
+    .code{display:none !important;}
+    
+    .flash{
+      position:fixed;
+      right:20px;
+      bottom:20px;
+      background:linear-gradient(45deg, #10b981, #0b6fa5);
+      color:white;
+      padding:10px 16px;
+      border-radius:12px;
+      box-shadow:0 8px 20px rgba(11,111,165,0.25);
+      display:none;
+      z-index:9999;
+      font-weight:600;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      animation: flashPop 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    @keyframes flashPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .act-badge {
+      background: linear-gradient(45deg, #10b981, #059669);
+      color: white;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 9px;
+      font-weight: 800;
+      margin-left: 6px;
+      box-shadow: 0 3px 8px rgba(16, 185, 129, 0.3);
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .fire-effect {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10000;
+      display: none;
+      pointer-events: none;
+    }
+    
+    .fire-number {
+      font-size: 100px;
+      font-weight: 900;
+      background: linear-gradient(45deg, #ff6b35, #ff8e00, #ffd700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 40px rgba(255, 107, 53, 0.5);
+      animation: firePulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes firePulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.1) rotate(5deg); }
+    }
+    
+    .search-container {
+      position: fixed;
+      top: 60px;
+      right: 15px;
+      z-index: 1000;
+      background: var(--card-bg);
+      padding: 8px;
+      border-radius: 8px;
+      box-shadow: 0 3px 10px var(--shadow-color);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      width: 220px;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 6px;
+      border: none;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text-color);
+      font-size: 11px;
+      outline: none;
+      border: 1px solid var(--card-border);
+    }
+    
+    .search-input::placeholder {
+      color: var(--text-color);
+      opacity: 0.6;
+    }
+    
+    .search-results {
+      max-height: 120px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+    
+    .search-result {
+      padding: 5px;
+      margin: 2px 0;
+      border-radius: 5px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+      font-size: 10px;
+    }
+    
+    .search-result:hover {
+      transform: translateX(3px);
+      border-color: rgba(11, 111, 165, 0.3);
+    }
+    
+    @media (max-width: 1400px){
+      .groups{column-count: 4;}
+    }
+    
+    @media (max-width: 1024px){
+      .groups{column-count: 3;}
+    }
+    
+    @media (max-width: 768px){
+      .wrap{padding:12px}
+      .group{padding:12px;}
+      .card{padding:8px 10px}
+      .groups{column-count: 2;}
+      .signature{left:10px;bottom:10px;padding:5px 10px;}
+      .signature span{font-size:11px;}
+      h1{font-size:20px;}
+      .language-toggle, .search-container {
+        transform: scale(0.7);
+        transform-origin: top right;
+      }
+    }
+    
+    @media (max-width: 480px){
+      .groups{column-count: 1;}
+      .signature{flex-direction:column;gap:3px;text-align:center;}
+    }
+  </style>
+</head>
+<body>
+  <div class="language-toggle" id="languageToggle" title="تبديل اللغة / Switch Language">
+    EN
+  </div>
+
+  <div class="signature">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxnRuQyeb1NpPeB4qKLPp5hKY82KF--6wVmd9ljqgxm7b3yJDWrX3AEWE&s=10" alt="Signature">
+    <span>Mohamed Abdelateef</span>
+  </div>
+
+  <div class="fire-effect" id="fireEffect">
+    <div class="fire-number" id="fireNumber">888</div>
+  </div>
+
+  <div class="search-container">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 ابحث عن الأكواد...">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <h1>Supporty V3</h1>
+        <div style="position: relative; display: inline-block;">
+          <button id="transferBtn" style="background: linear-gradient(45deg, #0b6fa5, #10b981); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">Transfer</button>
+          <div id="transferDropdown" style="display: none; position: absolute; top: 100%; left: 0; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px; min-width: 250px; z-index: 1000; box-shadow: 0 8px 20px var(--shadow-color); max-height: 400px; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--card-border);">
+              <span style="font-weight: bold; color: var(--header-color);">Transfer Codes</span>
+              <button id="closeTransfer" style="background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="position: relative; display: inline-block;">
+          <button id="codesGuideBtn" style="background: linear-gradient(45deg, #7c3aed, #8b5cf6); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; margin-left: 10px;">Codes Guide</button>
+          <div id="codesGuideDropdown" style="display: none; position: absolute; top: 100%; left: 0; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px; min-width: 300px; z-index: 1000; box-shadow: 0 8px 20px var(--shadow-color); max-height: 500px; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--card-border);">
+              <span style="font-weight: bold; color: var(--header-color);">📊 جميع الأكواد والشرح</span>
+              <button id="closeCodesGuide" style="background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">✕</button>
+            </div>
+            
+            <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+              
+              <div style="margin-bottom: 20px;">
+                <h3 style="color: var(--header-color); margin-bottom: 10px; padding-bottom: 5px; border-bottom: 2px solid #10b981;">حكاية الجديد</h3>
+                <div style="font-size: 12px; line-height: 1.4;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>713</span><span>الاستهلاك من الباقة الأساسية</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>1285</span><span>دقايق العيلة المجانية</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>809</span><span>الباقة المرحلة</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>714</span><span>عامل تحديد ليميت للانترنت</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>1277</span><span>عدد الميكسات اللي شيرها للخط الإضافي</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>721</span><span>تحديد ميكسات للمكالمات</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>718</span><span>باقة اكسترا إضافية متجددة شهريا</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>715</span><span>باقة اكسترا إضافية مرة واحدة ب 3 جنيه</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>792</span><span>مكافأة عند التجديد - وحدات</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>716</span><span>باقة إضافية مرة واحدة ب5 جنية</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>717</span><span>باقة إضافية مرة واحدة ب 10 جنيه</span></div>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 20px;">
+                <h3 style="color: var(--header-color); margin-bottom: 10px; padding-bottom: 5px; border-bottom: 2px solid #10b981;">باقة حكاية فاتورة</h3>
+                <div style="font-size: 12px; line-height: 1.4;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>921</span><span>باقة مكالمات</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>922</span><span>باقة الانترنت</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>923</span><span>باقة الرسائل</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>924</span><span>المرحل</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>925</span><span>باقة اضافية</span></div>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 20px;">
+                <h3 style="color: var(--header-color); margin-bottom: 10px; padding-bottom: 5px; border-bottom: 2px solid #0ea5e9;">باقات الانترنت سوبر كونكت</h3>
+                <div style="font-size: 12px; line-height: 1.4;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>500</span><span>الاستهلاك من الباقة الاساسية</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>823</span><span>الاستهلاك من المرحل</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>1302</span><span>الاستهلاك من عرض الضعف لباقة سوبر كونكت الجديدة</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>470</span><span>الاستهلاك من عرض الضعف لباقة سوبر اكس وميجا</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>1417</span><span>الاستهلاك من الميجا الخاصة باليوتيوب</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>1416</span><span>الاستهلاك من وحدات المكالمات المجانية</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>1418</span><span>قيمة الميجا اكس الهدية لعملاء حكاية</span></div>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 10px;">
+                <h3 style="color: var(--header-color); margin-bottom: 10px; padding-bottom: 5px; border-bottom: 2px solid #f97316;">باقات دماغ تانية</h3>
+                <div style="font-size: 12px; line-height: 1.4;">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>1369</span><span>الاستهلاك من الباقة الاساسية</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>1370</span><span>الاستهلاك من دقايق الباقة الاساسية</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>1371</span><span>الاستهلاك من الميجابايت المجانية</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>790</span><span>الاستهلاك من ضعف الباقة الأساسية</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>885</span><span>الاستهلاك من ضعف دقايق الباقة الاساسية</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>1372</span><span>الاستهلاك من الباقة الاضافية المرة الواحده</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>1373</span><span>الاستهلاك من الباقة الاضافية المتجددة</span></div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 5px;"><span>267</span><span>الاستهلاك من الرصيد الترفيهي</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="position: relative; display: inline-block;">
+          <button id="dealRequestBtn" style="background: linear-gradient(45deg, #f97316, #ea580c); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; margin-left: 10px;">Deal Request</button>
+          <div id="dealRequestDropdown" style="display: none; position: absolute; top: 100%; left: 0; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 0; min-width: 450px; z-index: 1000; box-shadow: 0 8px 20px var(--shadow-color); max-height: 700px; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; padding: 10px; border-bottom: 1px solid var(--card-border);">
+              <span style="font-weight: bold; color: var(--header-color);">تأجيل الفاتورة</span>
+              <button id="closeDealRequest" style="background: #ef4444; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px;">✕</button>
+            </div>
+            
+            <div id="dealRequestContent">
+              <!DOCTYPE html>
+              <html lang="ar">
+              <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>تأجيل الفاتورة</title>
+              <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+              <style>
+              @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+
+              #dealRequestContent {
+                font-family: 'Cairo', sans-serif;
+                background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 600px;
+                margin:0;
+              }
+
+              #dealRequestContent .container {
+                background: #ffffffcc;
+                padding: 35px 40px;
+                border-radius: 25px;
+                box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+                width: 95%;
+                max-width: 420px;
+              }
+
+              #dealRequestContent h2 {
+                text-align: center;
+                color: #0b3d91;
+                margin-bottom: 30px;
+                font-weight: 700;
+                font-size: 28px;
+              }
+
+              #dealRequestContent .input-group {
+                position: relative;
+                margin-bottom: 20px;
+              }
+
+              #dealRequestContent .input-group i {
+                position: absolute;
+                top: 50%;
+                left: 10px;
+                transform: translateY(-50%);
+                color: #0b3d91;
+              }
+
+              #dealRequestContent input, #dealRequestContent select, #dealRequestContent button {
+                width: 100%;
+                padding: 12px 40px 12px 12px;
+                border-radius: 12px;
+                border: 1px solid #bbb;
+                font-size: 15px;
+                transition: 0.3s;
+                font-family: 'Cairo', sans-serif;
+              }
+
+              #dealRequestContent input:focus, #dealRequestContent select:focus {
+                border-color: #0b3d91;
+                outline: none;
+                box-shadow: 0 0 10px rgba(11,61,145,0.3);
+              }
+
+              #dealRequestContent button {
+                background: linear-gradient(135deg, #0b3d91, #3a7bd5);
+                color: #fff;
+                border: none;
+                font-weight: 600;
+                cursor: pointer;
+                padding: 12px;
+                border-radius: 12px;
+                font-size: 16px;
+                transition: 0.4s;
+              }
+
+              #dealRequestContent button:hover {
+                background: linear-gradient(135deg, #3a7bd5, #0b3d91);
+                transform: translateY(-2px);
+              }
+
+              #dealRequestContent .result-card {
+                padding: 20px;
+                border-radius: 15px;
+                text-align: center;
+                font-weight: bold;
+                font-size: 16px;
+                box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+                margin-top: 20px;
+                color: #fff;
+              }
+
+              #dealRequestContent .result-card span {
+                display: block;
+                margin-top: 8px;
+                font-weight: 500;
+                color: #fff;
+                font-size: 14px;
+              }
+
+              #dealRequestContent .MnpHighRisk { background: linear-gradient(135deg, #ff4d4f, #ff7875); }
+              #dealRequestContent .Lenient { background: linear-gradient(135deg, #ffa940, #ffd666); }
+              #dealRequestContent .LenientPlus { background: linear-gradient(135deg, #52c41a, #95de64); }
+              #dealRequestContent .Welcome { background: linear-gradient(135deg, #1890ff, #69c0ff); }
+              #dealRequestContent .Fair { background: linear-gradient(135deg, #722ed1, #9254de); }
+              #dealRequestContent .MnpPostpaid { background: linear-gradient(135deg, #13c2c2, #36cfc9); }
+
+              @media(max-width:480px){
+                #dealRequestContent .container{padding:25px 20px;}
+                #dealRequestContent h2{font-size:24px;}
+              }
+              </style>
+              </head>
+              <body>
+              <div class="container">
+              <h2>تأجيل الفاتورة</h2>
+
+              <div class="input-group">
+                <i class="fa-solid fa-calendar-days"></i>
+                <input type="date" id="invoiceDate">
+              </div>
+
+              <div class="input-group">
+                <i class="fa-solid fa-users"></i>
+                <select id="segment" onchange="calculateDeal()">
+                  <option value="MnpHighRisk">MNP High Risk</option>
+                  <option value="Lenient">Lenient</option>
+                  <option value="LenientPlus">Lenient Plus</option>
+                  <option value="Welcome">Welcome & insistent</option>
+                  <option value="Fair">Fair</option>
+                  <option value="MnpPostpaid">MNP Postpaid</option>
+                </select>
+              </div>
+
+              <button onclick="calculateDeal()">احسب آخر موعد</button>
+
+              <div id="dealResult" class="result-card" style="display:none;">
+                <div id="lastDealDate"></div>
+                <span id="dealSegmentInfo"></span>
+              </div>
+              </div>
+
+              <script>
+              function calculateDeal() {
+                  let dateInput = document.getElementById('invoiceDate').value;
+                  if (!dateInput) {
+                      const resultCard = document.getElementById('dealResult');
+                      resultCard.innerHTML = '<div style="color: #ff4d4f; text-align: center;">⚠️ من فضلك اختر موعد صدور الفاتورة</div>';
+                      resultCard.style.display = "block";
+                      resultCard.className = "result-card MnpHighRisk";
+                      return;
+                  }
+                  
+                  let segment = document.getElementById('segment').value;
+                  let invoiceDate = new Date(dateInput);
+                  let today = new Date();
+                  
+                  if(invoiceDate > today){
+                    const resultCard = document.getElementById('dealResult');
+                    resultCard.innerHTML = '<div style="color: #ff4d4f; text-align: center;">⚠️ تاريخ الفاتورة لا يمكن أن يكون في المستقبل!</div>';
+                    resultCard.style.display = "block";
+                    resultCard.className = "result-card MnpHighRisk";
+                    return;
+                  }
+
+                  let startDelay = 0;
+                  let duration = 0;
+                  let segmentText = "";
+
+                  switch(segment) {
+                      case "MnpHighRisk": startDelay = 23; duration = 7; segmentText="MNP High Risk"; break;
+                      case "Lenient": startDelay = 28; duration = 22; segmentText="Lenient"; break; 
+                      case "LenientPlus": startDelay = 42; duration = 20; segmentText="Lenient Plus"; break; 
+                      case "Welcome": startDelay = 22; duration = 8; segmentText="Welcome & insistent"; break;
+                      case "Fair": startDelay = 23; duration = 14; segmentText="Fair"; break;
+                      case "MnpPostpaid": startDelay = 42; duration = 18; segmentText="MNP Postpaid"; break;
+                  }
+
+                  let endDate = new Date(invoiceDate);
+                  endDate.setDate(endDate.getDate() + startDelay + duration);
+
+                  const resultCard = document.getElementById('dealResult');
+                  resultCard.className = "result-card " + segment;
+                  resultCard.innerHTML = '<div id="lastDealDate" style="font-size: 16px; margin-bottom: 8px;">📅 <strong>آخر يوم للتأجيل:</strong><br>' + endDate.getDate() + '/' + (endDate.getMonth()+1) + '/' + endDate.getFullYear() + '</div><span id="dealSegmentInfo" style="font-size: 14px; opacity: 0.9;">📋 <strong>الفئة:</strong> ' + segmentText + '<br>⏳ <strong>المدة:</strong> ' + duration + ' يوم</span>';
+                  resultCard.style.display = "block";
+              }
+
+              document.getElementById('dealRequestDropdown').addEventListener('click', function(e) {
+                  e.stopPropagation();
+              });
+
+              document.getElementById('invoiceDate').addEventListener('click', function(e) {
+                  e.stopPropagation();
+              });
+
+              document.getElementById('segment').addEventListener('click', function(e) {
+                  e.stopPropagation();
+              });
+
+              document.querySelector('#dealRequestContent button').addEventListener('click', function(e) {
+                  e.stopPropagation();
+              });
+
+              document.getElementById('dealResult').addEventListener('click', function(e) {
+                  e.stopPropagation();
+              });
+              </script>
+              </body>
+              </html>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <main class="groups" id="groupsContainer">
+      <section class="group g-Rate" draggable="true">
+        <div class="group-header">
+          <h2 data-en="Rate plan" data-ar="الباقات">Rate plan</h2>
+          <div class="drag-handle">⋮⋮</div>
+        </div>
+        <div class="cards">
+          <div class="card" data-code="0311339"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Emerald" data-ar="السؤال عن اميراليد">Emerald</div></div></div><div class="code">0311339</div></div>
+          <div class="card" data-code="0311340"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Emerald consumption" data-ar="الاستهلاك عن اميراليد">Emerald consumption</div></div></div><div class="code">0311340</div></div>
+          <div class="card" data-code="1374124"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Emerald extra quota" data-ar="اشتراك في باقة اضافية اميراليد">Emerald extra quota</div></div></div><div class="code">1374124</div></div>
+          <div class="card" data-code="1377016"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Borrow Emerald opt in" data-ar="استلاف اميراليد">Borrow Emerald opt in</div></div></div><div class="code">1377016</div></div>
+          <div class="card" data-code="1319169"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Upgrade/down Emerald opt" data-ar="تكبير و تصغير اميراليد">Upgrade/down Emerald opt</div></div></div><div class="code">1319169</div></div>
+          <div class="card" data-code="1374057"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Add Remove Child Emerald opt" data-ar="اضافة وحذف شايلد">Add Remove Child Emerald opt</div></div></div><div class="code">1374057</div></div>
+          <div class="card" data-code="1377014"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Transfer Quota emerald opt" data-ar="تحويل باقة اميراليد للتشايلد">Transfer Quota emerald opt</div></div></div><div class="code">1377014</div></div>
+          <div class="card" data-code="1319170"><div class="label"><div class="ico">#</div><div><div class="name" data-en="change credit limit" data-ar="تغيير الكريديت ليميت">change credit limit</div></div></div><div class="code">1319170</div></div>
+          
+          <div class="card" data-code="0311343"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Hekaya XRP" data-ar="السؤال عن حكاية">Hekaya XRP</div></div></div><div class="code">0311343</div></div>
+          <div class="card" data-code="0311344"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Hekaya consumption XRP" data-ar="الاستهلاك في حكاية">Hekaya consumption XRP</div></div></div><div class="code">0311344</div></div>
+          <div class="card" data-code="1374123"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Hekaya Renewal Service" data-ar="تجديد باقة حكاية">Hekaya Renewal Service</div></div></div><div class="code">1374123</div></div>
+          <div class="card" data-code="1374121"><div class="label"><div class="ico">#</div><div><div class="name" data-en="hekaya Features" data-ar="مميزات حكاية">hekaya Features</div></div></div><div class="code">1374121</div></div>
+          <div class="card" data-code="1374123"><div class="label"><div class="ico">#</div><div><div class="name" data-en="hekaya Capping Service" data-ar="ليميت حكاية">hekaya Capping Service</div></div></div><div class="code">1374123</div></div>
+          <div class="card" data-code="1319156"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Hekaya Migration opt in/out" data-ar="الدخول لنظام حكاية">Hekaya Migration opt in/out</div></div></div><div class="code">1319156</div></div>
+          <div class="card" data-code="1374093"><div class="label"><div class="ico">#</div><div><div class="name" data-en="AddRemove Child hekaya opt" data-ar="اضافة وحذف شايلد حكاية">AddRemove Child hekaya opt</div></div></div><div class="code">1374093</div></div>
+          <div class="card" data-code="1374094"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Transfe Quota hekaya opt" data-ar="تحويل باقة حكاية للتشايلد">Transfe Quota hekaya opt</div></div></div><div class="code">1374094</div></div>
+          
+          <div class="card" data-code="0611081"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Primo XRP" data-ar="السؤال عن بريمو">Primo XRP</div></div></div><div class="code">0611081</div></div>
+          <div class="card" data-code="1674043"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Primo Services opt In - Out" data-ar="الاشتراك خدمات بريمو">Primo Services opt In - Out</div></div></div><div class="code">1674043</div></div>
+          <div class="card" data-code="1619071"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Primo upgrade/down opt in" data-ar="تكبير و تصغير بريمو">Primo upgrade/down opt in</div></div></div><div class="code">1619071</div></div>
+          
+          <div class="card" data-code="0311205"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Hekaya Postpaid" data-ar="السؤال عن حكاية بوستبيد">Hekaya Postpaid</div></div></div><div class="code">0311205</div></div>
+          
+          <div class="card" data-code="0611048"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Hekaya mix" data-ar="السؤال ميكس">Hekaya mix</div></div></div><div class="code">0611048</div></div>
+          <div class="card" data-code="1674014"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Hekaya mix opt in/out" data-ar="الاشتراك في حماية مكس">Hekaya mix opt in/out</div></div></div><div class="code">1674014</div></div>
+          
+          <div class="card" data-code="0311341"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Demagh Tanya" data-ar="السؤال عن دماغ تانية">Demagh Tanya</div></div></div><div class="code">0311341</div></div>
+          <div class="card" data-code="0311342"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Demagh Tanya consumption" data-ar="الاستهلاك في دماغ تانية">Demagh Tanya consumption</div></div></div><div class="code">0311342</div></div>
+          <div class="card" data-code="1374103"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Demagh Tanya opt in" data-ar="الاشتراك في دماغ تانية">Demagh Tanya opt in</div></div></div><div class="code">1374103</div></div>
+          <div class="card" data-code="1374105"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Demagh Tanya add on opt in" data-ar="باقات اضافية دماغ تانية">Demagh Tanya add on opt in</div></div></div><div class="code">1374105</div></div>
+          
+          <div class="card" data-code="0311261"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Hekaya Akwa" data-ar="السؤال عن حكاية اقوي">Hekaya Akwa</div></div></div><div class="code">0311261</div></div>
+          <div class="card" data-code="1374073"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Hekaya Akwa opt in/out" data-ar="الاشتراك في حكاية اقوي وخدماتها">Hekaya Akwa opt in/out</div></div></div><div class="code">1374073</div></div>
+          <div class="card" data-code="1374074"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Hekaya Akwa Add-Remove Child" data-ar="حذف واضافة شايلد حكاية اقوي">Hekaya Akwa Add-Remove Child</div></div></div><div class="code">1374074</div></div>
+          <div class="card" data-code="0611053"><div class="label"><div class="ico">#</div><div><div class="name" data-en="flat 19" data-ar="السؤال عن فلات 19">flat 19</div></div></div><div class="code">0611053</div></div>
+          <div class="card" data-code="1619061"><div class="label"><div class="ico">#</div><div><div class="name" data-en="flat 19 opt in/out" data-ar="الاشتراك في فلات 19">flat 19 opt in/out</div></div></div><div class="code">1619061</div></div>
+          <div class="card" data-code="0311109"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Ahlan daily" data-ar="السؤال عن اهلا اليومي">Ahlan daily</div></div></div><div class="code">0311109</div></div>
+          <div class="card" data-code="1619076"><div class="label"><div class="ico">#</div><div><div class="name" data-en="ahlan daily opt in/out" data-ar="الاشتراك في اهلا اليومي">ahlan daily opt in/out</div></div></div><div class="code">1619076</div></div>
+          <div class="card" data-code="0611060"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Ahlan15 Kol 7aga" data-ar="السؤال عن اهلا 15">Ahlan15 Kol 7aga</div></div></div><div class="code">0611060</div></div>
+          <div class="card" data-code="1619076"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Ahlan15 Kol 7aga opt" data-ar="الاشتراك في اهلا 15">Ahlan15 Kol 7aga opt</div></div></div><div class="code">1619076</div></div>
+          <div class="card" data-code="0311115"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Etisalat Club" data-ar="السؤال عن اتصالات كلاب">Etisalat Club</div></div></div><div class="code">0311115</div></div>
+        </div>
+      </section>
+
+      <section class="group g-Internet" draggable="true">
+        <div class="group-header">
+          <h2 data-en="Internet" data-ar="الانترنت">Internet</h2>
+          <div class="drag-handle">⋮⋮</div>
+        </div>
+        <div class="cards">
+          <div class="card" data-code="0711387"><div class="label"><div class="ico">#</div><div><div class="name" data-en="super connect Features" data-ar="السؤال عن باقة سوبر كونكت">super connect Features</div></div></div><div class="code">0711387</div></div>
+          <div class="card" data-code="0711388"><div class="label"><div class="ico">#</div><div><div class="name" data-en="super connect Consumption" data-ar="الاستهلاك لسوبر كونكت">super connect Consumption</div></div></div><div class="code">0711388</div></div>
+          <div class="card" data-code="1774290"><div class="label"><div class="ico">#</div><div><div class="name" data-en="super opt out" data-ar="الغاء باقة سوبر كونكت">super opt out</div></div></div><div class="code">1774290</div></div>
+          <div class="card" data-code="1774291"><div class="label"><div class="ico">#</div><div><div class="name" data-en="super self renewal" data-ar="تجديد واشتراك سوبر كونكت">super self renewal</div></div></div><div class="code">1774291</div></div>
+          <div class="card" data-code="1774292"><div class="label"><div class="ico">#</div><div><div class="name" data-en="super In/Out-Add On Service" data-ar="اشتراك والغاء باقة اضافية سوبر كونكت">super In/Out-Add On Service</div></div></div><div class="code">1774292</div></div>
+          <div class="card" data-code="05111019"><div class="label"><div class="ico">#</div><div><div class="name" data-en="tesla Features ACT" data-ar="السؤال عن اقوي كارت">tesla Features ACT</div></div></div><div class="code">05111019</div></div>
+          <div class="card" data-code="05111018"><div class="label"><div class="ico">#</div><div><div class="name" data-en="tesla Consumption ACT" data-ar="الاستهلاك في اقوي كارت">tesla Consumption ACT</div></div></div><div class="code">05111018</div></div>
+          <div class="card" data-code="1574483"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Tesla Opt In-Out" data-ar="اشتراك في اقوي كارت">Tesla Opt In-Out</div></div></div><div class="code">1574483</div></div>
+          <div class="card" data-code="0711317"><div class="label"><div class="ico">#</div><div><div class="name" data-en="MI Scrabble" data-ar="السؤال عن باقى ساعات">MI Scrabble</div></div></div><div class="code">0711317</div></div>
+          <div class="card" data-code="1774244"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Scrabble social Opt In - Out" data-ar="الاشتراك في باقة سوبر ساعات سوشيال">Scrabble social Opt In - Out</div></div></div><div class="code">1774244</div></div>
+          <div class="card" data-code="0711331"><div class="label"><div class="ico">#</div><div><div class="name" data-en="MI Scrabble Mega" data-ar="السؤال عن سوبر ساعات ميجا">MI Scrabble Mega</div></div></div><div class="code">0711331</div></div>
+          <div class="card" data-code="1774254"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Scrabble Mega Opt In - Out" data-ar="الاشتراك والالغاء في سوبر ساعات ميجا">Scrabble Mega Opt In - Out</div></div></div><div class="code">1774254</div></div>
+        </div>
+      </section>
+
+      <section class="group g-Service" draggable="true">
+        <div class="group-header">
+          <h2 data-en="Service" data-ar="الخدمات">Service</h2>
+          <div class="drag-handle">⋮⋮</div>
+        </div>
+        <div class="cards">
+          <div class="card" data-code="0935002"><div class="label"><div class="ico">#</div><div><div class="name" data-en="PIN & PUK Inquiry" data-ar="السؤال عن الpuk">PIN & PUK Inquiry</div></div></div><div class="code">0935002</div></div>
+          <div class="card" data-code="0709061"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Moodak" data-ar="السؤال عن خدمة موداك">Moodak</div></div></div><div class="code">0709061</div></div>
+          <div class="card" data-code="1774215"><div class="label"><div class="ico">#</div><div><div class="name" data-en="MoodakOpt In - Out" data-ar="الإشتراك والغاء في خدمة موداك">MoodakOpt In - Out</div></div></div><div class="code">1774215</div></div>
+          <div class="card" data-code="0711370"><div class="label"><div class="ico">#</div><div><div class="name" data-en="WIFI Calling" data-ar="السؤال عن الواي فاي كولينج">WIFI Calling</div></div></div><div class="code">0711370</div></div>
+          <div class="card" data-code="0711367"><div class="label"><div class="ico">#</div><div><div class="name" data-en="MCN & NOR" data-ar="السؤال عن خدمة MCN & NOR">MCN & NOR</div></div></div><div class="code">0711367</div></div>
+          <div class="card" data-code="1774032"><div class="label"><div class="ico">#</div><div><div class="name" data-en="mcn & nor opt in/out" data-ar="اشتراك و الغاء في خدمة MCN & NOR">mcn & nor opt in/out</div></div></div><div class="code">1774032</div></div>
+          <div class="card" data-code="0711130"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Call tone" data-ar="السؤال عن الكول تون">Call tone</div></div></div><div class="code">0711130</div></div>
+          <div class="card" data-code="1774190"><div class="label"><div class="ico">#</div><div><div class="name" data-en="call tone opt in/out" data-ar="اشتراك والغاء الكول تون">call tone opt in/out</div></div></div><div class="code">1774190</div></div>
+          <div class="card" data-code="0711074"><div class="label"><div class="ico">#</div><div><div class="name" data-en="EOCN" data-ar="السؤال عن خدمة EOCN">EOCN</div></div></div><div class="code">0711074</div></div>
+          <div class="card" data-code="1774086"><div class="label"><div class="ico">#</div><div><div class="name" data-en="EOCN opt in/out" data-ar="اشتراك والغاء خدمة EOCN">EOCN opt in/out</div></div></div><div class="code">1774086</div></div>
+          <div class="card" data-code="0711159"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Roaming" data-ar="السؤال عن التجوال">Roaming</div></div></div><div class="code">0711159</div></div>
+          <div class="card" data-code="1774081"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Romaing opt in/out" data-ar="اشتراك والغاء التجوال">Romaing opt in/out</div></div></div><div class="code">1774081</div></div>
+          <div class="card" data-code="0711122"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Voice Mail" data-ar="السؤال عن البريد الصوتي">Voice Mail</div></div></div><div class="code">0711122</div></div>
+          <div class="card" data-code="1774094"><div class="label"><div class="ico">#</div><div><div class="name" data-en="voicemail opt in/out" data-ar="اشتراك والغاء البريد الصوتي">voicemail opt in/out</div></div></div><div class="code">1774094</div></div>
+          <div class="card" data-code="0711123"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Call Waiting" data-ar="السؤال عن انتظار المكالمات">Call Waiting</div></div></div><div class="code">0711123</div></div>
+          <div class="card" data-code="1774131"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Call Waiting Opt In" data-ar="اشتراك انتظار المكالمات">Call Waiting Opt In</div></div></div><div class="code">1774131</div></div>
+          <div class="card" data-code="1774132"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Call Waiting Opt Out" data-ar="الغاء اشتراك في انتظار المكالمات">Call Waiting Opt Out</div></div></div><div class="code">1774132</div></div>
+          <div class="card" data-code="0711070"><div class="label"><div class="ico">#</div><div><div class="name" data-en="call filter" data-ar="السؤال عن خدمة الكول فيلتر">call filter</div></div></div><div class="code">0711070</div></div>
+          <div class="card" data-code="1774082"><div class="label"><div class="ico">#</div><div><div class="name" data-en="call filter opt in/out" data-ar="اشتراك والغاء خدمة كول فيلتر">call filter opt in/out</div></div></div><div class="code">1774082</div></div>
+          <div class="card" data-code="0711138"><div class="label"><div class="ico">#</div><div><div class="name" data-en="International" data-ar="السؤال عن خدمة الدولي">International</div></div></div><div class="code">0711138</div></div>
+          <div class="card" data-code="1774090"><div class="label"><div class="ico">#</div><div><div class="name" data-en="International Opt In Out" data-ar="اشتراك والغاء خدمة الدولي">International Opt In Out</div></div></div><div class="code">1774090</div></div>
+          <div class="card" data-code="0711105"><div class="label"><div class="ico">#</div><div><div class="name" data-en="call me back" data-ar="السؤال عن خدمة كلمني">call me back</div></div></div><div class="code">0711105</div></div>
+          
+          <div class="card" data-code="0311329"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Esim ACT" data-ar="السؤال عن الاي سيم او الشريحة الاليكترونيه">Esim ACT</div></div></div><div class="code">0311329</div></div>
+          <div class="card" data-code="0711368"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Business Caller ID ACT" data-ar="السؤال عن المكالمات الترويجية">Business Caller ID ACT</div></div></div><div class="code">0711368</div></div>
+          <div class="card" data-code="3774438"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Remove CNUM Barring" data-ar="حذف الايقاف الخاص بcnum">Remove CNUM Barring</div></div></div><div class="code">3774438</div></div>
+          <div class="card" data-code="1774282"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Opt Out NTRA Flag" data-ar="الغاء الفلاج الخاص بالجهاز القومي الخاصة بالخدمة">Opt Out NTRA Flag</div></div></div><div class="code">1774282</div></div>
+          
+          <div class="card" data-code="1774262"><div class="label"><div class="ico">#</div><div><div class="name" data-en="ART & cinema Academy opt in/out" data-ar="اشتراك والغاء ART & cinema في خدمات">ART & cinema Academy opt in/out</div></div></div><div class="code">1774262</div></div>
+          <div class="card" data-code="1774237"><div class="label"><div class="ico">#</div><div><div class="name" data-en="casino opt in/out" data-ar="اشتراك والغاء خدمات الكازينو">casino opt in/out</div></div></div><div class="code">1774237</div></div>
+          <div class="card" data-code="1774182"><div class="label"><div class="ico">#</div><div><div class="name" data-en="3rd party opt in/out" data-ar="اشتراك والغاء خدمات 3rd party">3rd party opt in/out</div></div></div><div class="code">1774182</div></div>
+          <div class="card" data-code="1774232"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Islamic opt in/out" data-ar="اشتراك والغاء الخدمة الإسلامية">Islamic opt in/out</div></div></div><div class="code">1774232</div></div>
+          <div class="card" data-code="0711106"><div class="label"><div class="ico">#</div><div><div class="name" data-en="sallefny" data-ar="السؤال عن خدمة سلفني">sallefny</div></div></div><div class="code">0711106</div></div>
+          <div class="card" data-code="0711132"><div class="label"><div class="ico">#</div><div><div class="name" data-en="divert" data-ar="السؤال عن تحويل المكالمات">divert</div></div></div><div class="code">0711132</div></div>
+        </div>
+      </section>
+
+      <section class="group g-Deal" draggable="true">
+        <div class="group-header">
+          <h2 data-en="Deal & Bill" data-ar="الفواتير والتأجيل">Deal & Bill</h2>
+          <div class="drag-handle">⋮⋮</div>
+        </div>
+        <div class="cards">
+          <div class="card" data-code="0915077"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Bill explanation" data-ar="شرح الفاتورة">Bill explanation</div></div></div><div class="code">0915077</div></div>
+          <div class="card" data-code="0915078"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Bill Details explanation" data-ar="شرح لتفاصيل الفاتورة">Bill Details explanation</div></div></div><div class="code">0915078</div></div>
+          <div class="card" data-code="1915001"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Collection Deal" data-ar="عمل تأجيل للفاتورة">Collection Deal</div></div></div><div class="code">1915001</div></div>
+          <div class="card" data-code="1956006"><div class="label"><div class="ico">#</div><div><div class="name" data-en="suspend remove" data-ar="حذف الإيقاف suspension">suspend remove</div></div></div><div class="code">1956006</div></div>
+          <div class="card" data-code="1956006"><div class="label"><div class="ico">#</div><div><div class="name" data-en="remove hotline" data-ar="حذف الايقاف hotline">remove hotline</div></div></div><div class="code">1956006</div></div>
+          <div class="card" data-code="1774011"><div class="label"><div class="ico">#</div><div><div class="name" data-en="remove barring" data-ar="حذف وعمل الايقاف barring">remove barring</div></div></div><div class="code">1774011</div></div>
+          <div class="card" data-code="1962001"><div class="label"><div class="ico">#</div><div><div class="name" data-en="suspension Barring opt in/out" data-ar="عمل الايقاف جروب و السرقة">suspension Barring opt in/out</div></div></div><div class="code">1962001</div></div>
+        </div>
+      </section>
+
+      <section class="group g-Comp" draggable="true">
+        <div class="group-header">
+          <h2 data-en="Compensation" data-ar="التعويضات">Compensation</h2>
+          <div class="drag-handle">⋮⋮</div>
+        </div>
+        <div class="cards">
+          <div class="card" data-code="1916017"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Compensation" data-ar="التعويض">Compensation</div></div></div><div class="code">1916017</div></div>
+          <div class="card" data-code="1916024"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Compensation serviece" data-ar="التعويض عن الخدمات">Compensation serviece</div></div></div><div class="code">1916024</div></div>
+          <div class="card" data-code="1987011"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Refund/money back young" data-ar="استرجاع الفلوس الرفند">Refund/money back young</div></div></div><div class="code">1987011</div></div>
+          <div class="card" data-code="3556268"><div class="label"><div class="ico">#</div><div><div class="name" data-en="tesla compensation / reset" data-ar="تعويض اقوي كارت">tesla compensation / reset</div></div></div><div class="code">3556268</div></div>
+          <div class="card" data-code="1316006"><div class="label"><div class="ico">#</div><div><div class="name" data-en="add compensation units" data-ar="تعويض الوحدات">add compensation units</div></div></div><div class="code">1316006</div></div>
+          <div class="card" data-code="1516002"><div class="label"><div class="ico">#</div><div><div class="name" data-en="add occ compensation" data-ar="تعويض الفاتورة occ">add occ compensation</div></div></div><div class="code">1516002</div></div>
+        </div>
+      </section>
+
+      <section class="group g-Follow" draggable="true">
+        <div class="group-header">
+          <h2 data-en="Follow up" data-ar="المتابعة">Follow up</h2>
+          <div class="drag-handle">⋮⋮</div>
+        </div>
+        <div class="cards">
+          <div class="card" data-code="0901002"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Silent Call" data-ar="مكالمة صامت بدون صوت">Silent Call</div></div></div><div class="code">0901002</div></div>
+          <div class="card" data-code="0912017"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Call Dropped" data-ar="المكالمة وقعت">Call Dropped</div></div></div><div class="code">0912017</div></div>
+          <div class="card" data-code="0901003"><div class="label"><div class="ico">#</div><div><div class="name" data-en="drop While Conversation" data-ar="المكالمة وقعت وقت الكلام">drop While Conversation</div></div></div><div class="code">0901003</div></div>
+          <div class="card" data-code="0912025"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Contact Center" data-ar="المتابعة مع العميل">Contact Center</div></div></div><div class="code">0912025</div></div>
+          <div class="card" data-code="0905001"><div class="label"><div class="ico">#</div><div><div class="name" data-en="call transfer" data-ar="تحويل المكالمة">call transfer</div></div></div><div class="code">0905001</div></div>
+        </div>
+      </section>
+
+      <section class="group g-Problem" draggable="true">
+        <div class="group-header">
+          <h2 data-en="Problem" data-ar="المشاكل والشكاوي">Problem</h2>
+          <div class="drag-handle">⋮⋮</div>
+        </div>
+        <div class="cards">
+          <div class="card" data-code="3333180"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Wrong Units hekaya" data-ar="توزيع خاطئ للوحدات حكاية">Wrong Units hekaya</div></div></div><div class="code">3333180</div></div>
+          <div class="card" data-code="3718086"><div class="label"><div class="ico">#</div><div><div class="name" data-en="network problem" data-ar="مشاكل الانترنت">network problem</div></div></div><div class="code">3718086</div></div>
+          <div class="card" data-code="3977105"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Can't make/receive Calls Solved TS" data-ar="مشاكل عدم استقبال وارسال المكالمات">Can't make/receive Calls Solved TS</div></div></div><div class="code">3977105</div></div>
+          <div class="card" data-code="3977070"><div class="label"><div class="ico">#</div><div><div class="name" data-en="can't make call assign" data-ar="مشاكل عدم عمل مكالمة صادرة">can't make call assign</div></div></div><div class="code">3977070</div></div>
+          <div class="card" data-code="3977069"><div class="label"><div class="ico">#</div><div><div class="name" data-en="can't receive calls assign" data-ar="مشاكل عدم استقبال مكالمة">can't receive calls assign</div></div></div><div class="code">3977069</div></div>
+          <div class="card" data-code="3777099"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Can't Send SMS" data-ar="مشاكل عدم ارسال الرسائل">Can't Send SMS</div></div></div><div class="code">3777099</div></div>
+          <div class="card" data-code="3777180"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Can't Receive SMS" data-ar="مشاكل عدم استقبال">Can't Receive SMS</div></div></div><div class="code">3777180</div></div>
+          <div class="card" data-code="3777191"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Can't Send/Receive SMS" data-ar="مشاكل عدم ارسال واستقبال الرسائل">Can't Send/Receive SMS</div></div></div><div class="code">3777191</div></div>
+          <div class="card" data-code="3777974"><div class="label"><div class="ico">#</div><div><div class="name" data-en="otp problem assign" data-ar="مشاكل عدم استقبال ال otp">otp problem assign</div></div></div><div class="code">3777974</div></div>
+          <div class="card" data-code="5920011"><div class="label"><div class="ico">#</div><div><div class="name" data-en="service class Migration assign" data-ar="مشكلة السيرفس كلاس">service class Migration assign</div></div></div><div class="code">5920011</div></div>
+          <div class="card" data-code="5320132"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Order Submitted R3 assign" data-ar="مشكلة ال submitted">Order Submitted R3 assign</div></div></div><div class="code">5320132</div></div>
+          <div class="card" data-code="5320113"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Variance CX screens" data-ar="مشكلة فارينس">Variance CX screens</div></div></div><div class="code">5320113</div></div>
+          <div class="card" data-code="5320130"><div class="label"><div class="ico">#</div><div><div class="name" data-en="failed migration R3 to R3" data-ar="مشكلة فيلد ميجريش من r3 to r3">failed migration R3 to R3</div></div></div><div class="code">5320130</div></div>
+          <div class="card" data-code="5320134"><div class="label"><div class="ico">#</div><div><div class="name" data-en="failed migration R3 to R2" data-ar="مشكلة فيلد ميجريش من r3 to r2">failed migration R3 to R2</div></div></div><div class="code">5320134</div></div>
+          <div class="card" data-code="5320167"><div class="label"><div class="ico">#</div><div><div class="name" data-en="failed migration R2 to R3" data-ar="مشكلة فيلد ميجريش من r2 to r3">failed migration R2 to R3</div></div></div><div class="code">5320167</div></div>
+          <div class="card" data-code="3533840"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Haribo Promo Not Added" data-ar="مشكلة هاريبو العرض لم يضاف">Haribo Promo Not Added</div></div></div><div class="code">3533840</div></div>
+          <div class="card" data-code="3962139"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Procedures & Company Policy" data-ar="شكوي التعارض مع سياسة الشركة">Procedures & Company Policy</div></div></div><div class="code">3962139</div></div>
+          
+          <div class="card" data-code="1912006"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Cash Refund" data-ar="استرداد المبلغ التأميني">Cash Refund</div></div></div><div class="code">1912006</div></div>
+          <div class="card" data-code="1956020"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Exclude From HL" data-ar="Exclude From HL">Exclude From HL</div></div></div><div class="code">1956020</div></div>
+          <div class="card" data-code="3956140"><div class="label"><div class="ico">#</div><div><div class="name" data-en="pending Payment InstaPay" data-ar="العميل دفع من انستاباي و الدفع مسمعش">pending Payment InstaPay</div></div></div><div class="code">3956140</div></div>
+          <div class="card" data-code="3333184"><div class="label"><div class="ico">#</div><div><div class="name" data-en="voucher hekaya promo code" data-ar="قسيمة حكاية وموصلش البرومو كود">voucher hekaya promo code</div></div></div><div class="code">3333184</div></div>
+        </div>
+      </section>
+
+      <section class="group g-Promo" draggable="true">
+        <div class="group-header">
+          <h2 data-en="Promotion" data-ar="العروض">Promotion</h2>
+          <div class="drag-handle">⋮⋮</div>
+        </div>
+        <div class="cards">
+          <div class="card" data-code="0511887"><div class="label"><div class="ico">#</div><div><div class="name" data-en="summer" data-ar="السؤال عن عرض الصيف">summer</div></div></div><div class="code">0511887</div></div>
+          <div class="card" data-code="0511673"><div class="label"><div class="ico">#</div><div><div class="name" data-en="*011#" data-ar="السؤال عن عروض 011">*011#</div></div></div><div class="code">0511673</div></div>
+        </div>
+      </section>
+
+      <section class="group g-Balance" draggable="true">
+        <div class="group-header">
+          <h2 data-en="Balance" data-ar="الرصيد">Balance</h2>
+          <div class="drag-handle">⋮⋮</div>
+        </div>
+        <div class="cards">
+          <div class="card" data-code="0315003"><div class="label"><div class="ico">#</div><div><div class="name" data-en="balance inquiry" data-ar="استفسار عن الرصيد">balance inquiry</div></div></div><div class="code">0315003</div></div>
+          <div class="card" data-code="0711307"><div class="label"><div class="ico">#</div><div><div class="name" data-en="BALANCE DISPUTE *20002#" data-ar="خصم الرصيد">BALANCE DISPUTE *20002#</div></div></div><div class="code">0711307</div></div>
+          <div class="card" data-code="3956123"><div class="label"><div class="ico">#</div><div><div class="name" data-en="BALANCE DISPUTE" data-ar="مراجعة خصم الرصيد">BALANCE DISPUTE</div></div></div><div class="code">3956123</div></div>
+          <div class="card" data-code="3933007"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Data usage" data-ar="السؤال عن استهلاك البيانات">Data usage</div></div></div><div class="code">3933007</div></div>
+        </div>
+      </section>
+
+      <section class="group g-General" draggable="true">
+        <div class="group-header">
+          <h2 data-en="General" data-ar="معلومات عامة">General</h2>
+          <div class="drag-handle">⋮⋮</div>
+        </div>
+        <div class="cards">
+          <div class="card" data-code="0917062"><div class="label"><div class="ico">#</div><div><div class="name" data-en="change ownership" data-ar="السؤال عن تغيير ملكية الخط">change ownership</div></div></div><div class="code">0917062</div></div>
+          <div class="card" data-code="0925002"><div class="label"><div class="ico">#</div><div><div class="name" data-en="outage" data-ar="عطل عام">outage</div></div></div><div class="code">0925002</div></div>
+          <div class="card" data-code="0916001"><div class="label"><div class="ico">#</div><div><div class="name" data-en="sr Inquiry" data-ar="لو بيستفسر عن شكوي عملها وبيتابع عليها">sr Inquiry</div></div></div><div class="code">0916001</div></div>
+          <div class="card" data-code="0913247"><div class="label"><div class="ico">#</div><div><div class="name" data-en="General Info 'not related eand'" data-ar="لو معلومة عامة مش خاصة باتصالات">General Info "not related eand"</div></div></div><div class="code">0913247</div></div>
+          <div class="card" data-code="0911749"><div class="label"><div class="ico">#</div><div><div class="name" data-en="General Info" data-ar="معلومة عامة">General Info</div></div></div><div class="code">0911749</div></div>
+          <div class="card" data-code="0911749"><div class="label"><div class="ico">#</div><div><div class="name" data-en="General info 'ServicesOffersGifts'" data-ar="معلومة عامة خاصة بالهدايا والخدمات">General info "ServicesOffersGifts"</div></div></div><div class="code">0911749</div></div>
+          
+          <div class="card" data-code="0935002"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Dial Related gen info" data-ar="معلومة عامة خاصة بالرقم">Dial Related gen info</div></div></div><div class="code">0935002</div></div>
+          <div class="card" data-code="0935003"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Customer Related gen Info" data-ar="معلومة عامة خاصة بالعميل">Customer Related gen Info</div></div></div><div class="code">0935003</div></div>
+          
+          <div class="card" data-code="0917055"><div class="label"><div class="ico">#</div><div><div class="name" data-en="General info Etisalat police" data-ar="معلومة عامة خاصة بسياسة الشركة">General info Etisalat police</div></div></div><div class="code">0917055</div></div>
+          <div class="card" data-code="0915044"><div class="label"><div class="ico">#</div><div><div class="name" data-en="Stamp Tax" data-ar="لو بيستفسر عن الضريبة الدمغة">Stamp Tax</div></div></div><div class="code">0915044</div></div>
+          <div class="card" data-code="0711372"><div class="label"><div class="ico">#</div><div><div class="name" data-en="MNP Inquiry" data-ar="لو بيسأل عن عرض التحويل">MNP Inquiry</div></div></div><div class="code">0711372</div></div>
+          <div class="card" data-code="0307017"><div class="label"><div class="ico">#</div><div><div class="name" data-en="migration post & pre" data-ar="التحويل من خط كارت لفاتورة والعكس">migration post & pre</div></div></div><div class="code">0307017</div></div>
+          <div class="card" data-code="0711092"><div class="label"><div class="ico">#</div><div><div class="name" data-en="balance transfer pre" data-ar="تحويل الرصيد من خطوط الكارت">balance transfer pre</div></div></div><div class="code">0711092</div></div>
+          <div class="card" data-code="0711096"><div class="label"><div class="ico">#</div><div><div class="name" data-en="balance transfer post" data-ar="تحويل الرصيد من خطوط الفاتورة">balance transfer post</div></div></div><div class="code">0711096</div></div>
+          <div class="card" data-code="03127005"><div class="label"><div class="ico">#</div><div><div class="name" data-en="forced migration" data-ar="العملا اللي حصلهم تحويل اجباري للانظمة forced">forced migration</div></div></div><div class="code">03127005</div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="flash" id="flash">Copied ✅</div>
+  
+  <script>
+    let currentLanguage = 'en';
+    
+    function toggleLanguage() {
+      currentLanguage = currentLanguage === 'en' ? 'ar' : 'en';
+      updateLanguage();
+    }
+    
+    function updateLanguage() {
+      const languageToggle = document.getElementById('languageToggle');
+      languageToggle.textContent = currentLanguage === 'en' ? 'AR' : 'EN';
+      languageToggle.title = currentLanguage === 'en' 
+        ? 'تبديل اللغة للعربية / Switch to Arabic' 
+        : 'Switch to English / تبديل للإنجليزية';
+      
+      document.querySelectorAll('.group-header h2').forEach(title => {
+        const englishText = title.getAttribute('data-en');
+        const arabicText = title.getAttribute('data-ar');
+        title.textContent = currentLanguage === 'en' ? englishText : arabicText;
+      });
+      
+      document.querySelectorAll('.name').forEach(nameElement => {
+        const englishText = nameElement.getAttribute('data-en');
+        const arabicText = nameElement.getAttribute('data-ar');
+        if (englishText && arabicText) {
+          nameElement.textContent = currentLanguage === 'en' ? englishText : arabicText;
+          
+          if (nameElement.innerHTML.includes('act-badge')) {
+            const badge = '<span class="act-badge">ACT</span>';
+            nameElement.innerHTML = (currentLanguage === 'en' ? englishText : arabicText) + ' ' + badge;
+          }
+        }
+      });
+      
+      const searchInput = document.getElementById('searchInput');
+      searchInput.placeholder = currentLanguage === 'en' 
+        ? '🔍 Search for codes...' 
+        : '🔍 ابحث عن الأكواد...';
+      
+      const transferBtn = document.getElementById('transferBtn');
+      transferBtn.textContent = currentLanguage === 'en' ? 'Transfer' : 'تحويل';
+      
+      const codesGuideBtn = document.getElementById('codesGuideBtn');
+      codesGuideBtn.textContent = currentLanguage === 'en' ? 'Codes Guide' : 'دليل الأكواد';
+      
+      const dealRequestBtn = document.getElementById('dealRequestBtn');
+      dealRequestBtn.textContent = currentLanguage === 'en' ? 'Deal Request' : 'تأجيل الفاتورة';
+      
+      const transferTitle = document.querySelector('#transferDropdown span');
+      if (transferTitle) {
+        transferTitle.textContent = currentLanguage === 'en' ? 'Transfer Codes' : 'أكواد التحويل';
+      }
+      
+      const codesGuideTitle = document.querySelector('#codesGuideDropdown span');
+      if (codesGuideTitle) {
+        codesGuideTitle.textContent = currentLanguage === 'en' ? '📊 All Codes Guide' : '📊 جميع الأكواد والشرح';
+      }
+      
+      const dealRequestTitle = document.querySelector('#dealRequestDropdown span');
+      if (dealRequestTitle) {
+        dealRequestTitle.textContent = currentLanguage === 'en' ? 'Deal Request Calculator' : 'تأجيل الفاتورة';
+      }
+      
+      const flash = document.getElementById('flash');
+      flash.textContent = currentLanguage === 'en' ? 'Copied ✅' : 'تم النسخ ✅';
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      const languageToggle = document.getElementById('languageToggle');
+      languageToggle.addEventListener('click', toggleLanguage);
+      
+      const savedLanguage = localStorage.getItem('akwady-language');
+      if (savedLanguage) {
+        currentLanguage = savedLanguage;
+      }
+      
+      updateLanguage();
+    });
+    
+    function saveLanguage() {
+      localStorage.setItem('akwady-language', currentLanguage);
+    }
+    
+    const originalToggleLanguage = toggleLanguage;
+    toggleLanguage = function() {
+      originalToggleLanguage();
+      saveLanguage();
+    };
+    
+    function addActBadges() {
+        document.querySelectorAll('.card').forEach(card => {
+            const code = card.getAttribute('data-code');
+            const nameElement = card.querySelector('.name');
+            const englishText = nameElement.getAttribute('data-en');
+            const arabicText = nameElement.getAttribute('data-ar');
+            const currentText = currentLanguage === 'en' ? englishText : arabicText;
+            
+            if (code && code.startsWith('0') && !nameElement.innerHTML.includes('act-badge')) {
+                nameElement.innerHTML = currentText + ' <span class="act-badge">ACT</span>';
+            }
+            
+            if ((code === "05111019" && englishText.includes("tesla Features")) || 
+                (code === "05111018" && englishText.includes("tesla Consumption"))) {
+                nameElement.innerHTML = currentText + ' <span class="act-badge">ACT</span>';
+            }
+            
+            if ((code === "0311329" && englishText.includes("Esim ACT")) || 
+                (code === "0711368" && englishText.includes("Business Caller ID ACT"))) {
+                nameElement.innerHTML = currentText + ' <span class="act-badge">ACT</span>';
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', addActBadges);
+    
+    const originalUpdateLanguage = updateLanguage;
+    updateLanguage = function() {
+        originalUpdateLanguage();
+        setTimeout(addActBadges, 50);
+    };
+
+    let draggedItem = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const groups = document.querySelectorAll('.group');
+      
+      groups.forEach(group => {
+        group.addEventListener('dragstart', function(e) {
+          draggedItem = this;
+          setTimeout(() => {
+            this.classList.add('dragging');
+          }, 0);
+        });
+        
+        group.addEventListener('dragend', function() {
+          this.classList.remove('dragging');
+          groups.forEach(g => g.classList.remove('drop-zone'));
+        });
+        
+        group.addEventListener('dragover', function(e) {
+          e.preventDefault();
+          this.classList.add('drop-zone');
+        });
+        
+        group.addEventListener('dragenter', function(e) {
+          e.preventDefault();
+        });
+        
+        group.addEventListener('dragleave', function() {
+          this.classList.remove('drop-zone');
+        });
+        
+        group.addEventListener('drop', function(e) {
+          e.preventDefault();
+          this.classList.remove('drop-zone');
+          
+          if (draggedItem !== this) {
+            const groupsContainer = document.getElementById('groupsContainer');
+            const allGroups = Array.from(groupsContainer.children);
+            const draggedIndex = allGroups.indexOf(draggedItem);
+            const targetIndex = allGroups.indexOf(this);
+            
+            if (draggedIndex < targetIndex) {
+              this.after(draggedItem);
+            } else {
+              this.before(draggedItem);
+            }
+            
+            saveGroupOrder();
+          }
+        });
+      });
+      
+      loadGroupOrder();
+    });
+
+    function saveGroupOrder() {
+      const groupsContainer = document.getElementById('groupsContainer');
+      const groupOrder = Array.from(groupsContainer.children).map(group => group.className.split(' ')[1]);
+      localStorage.setItem('groupOrder', JSON.stringify(groupOrder));
+    }
+
+    function loadGroupOrder() {
+      const savedOrder = localStorage.getItem('groupOrder');
+      if (savedOrder) {
+        const groupOrder = JSON.parse(savedOrder);
+        const groupsContainer = document.getElementById('groupsContainer');
+        const groups = Array.from(groupsContainer.children);
+        
+        groupOrder.forEach(className => {
+          const group = groups.find(g => g.className.includes(className));
+          if (group) {
+            groupsContainer.appendChild(group);
+          }
+        });
+      }
+    }
+
+    document.getElementById('transferBtn').addEventListener('click', function(e) {
+      e.stopPropagation();
+      const dropdown = document.getElementById('transferDropdown');
+      dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+    });
+
+    document.getElementById('closeTransfer').addEventListener('click', function(e) {
+      e.stopPropagation();
+      document.getElementById('transferDropdown').style.display = 'none';
+    });
+
+    document.getElementById('codesGuideBtn').addEventListener('click', function(e) {
+      e.stopPropagation();
+      const dropdown = document.getElementById('codesGuideDropdown');
+      dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+    });
+
+    document.getElementById('closeCodesGuide').addEventListener('click', function(e) {
+      e.stopPropagation();
+      document.getElementById('codesGuideDropdown').style.display = 'none';
+    });
+
+    document.getElementById('dealRequestBtn').addEventListener('click', function(e) {
+      e.stopPropagation();
+      const dropdown = document.getElementById('dealRequestDropdown');
+      dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+    });
+
+    document.getElementById('closeDealRequest').addEventListener('click', function(e) {
+      e.stopPropagation();
+      document.getElementById('dealRequestDropdown').style.display = 'none';
+    });
+
+    document.addEventListener('click', function() {
+      document.getElementById('transferDropdown').style.display = 'none';
+      document.getElementById('codesGuideDropdown').style.display = 'none';
+      document.getElementById('dealRequestDropdown').style.display = 'none';
+    });
+
+    const transferCards = [
+      { name_en: "Wallet", name_ar: "المحفظة", code: "Top_Of_eand_Money_IVR", message: "متنساش تقوله التواصل من 778", icon: "💰" },
+      { name_en: "App", name_ar: "التطبيق", code: "Top_Of_SuperApps", message: "", icon: "📱" },
+      { name_en: "Data Lines", name_ar: "خطوط الداتا", code: "Top_Of_Home_4G_MBB_IVR", message: "متنساش تقوله التواصل من 16511", icon: "📶" },
+      { name_en: "Home/Landline Internet", name_ar: "الانترنت المنزلي / الأرضي", code: "Top_Of_ADSL_Fixedline_TS_IVR", message: "متنساش تقوله التواصل من 16511", icon: "🏠" },
+      { name_en: "Business Lines", name_ar: "خطوط الشركات", code: "Switch_Profile", message: "", icon: "🏢" },
+      { name_en: "Diamond / Elite", name_ar: "Diamond / Elite", code: "Direct_To_Diamond", message: "متنساش تقوله التواصل من 9333", icon: "💎" }
+    ];
+
+    const transferDropdown = document.getElementById('transferDropdown');
+    transferCards.forEach(card => {
+      const cardElement = document.createElement('div');
+      cardElement.className = 'card';
+      cardElement.setAttribute('data-code', card.code);
+      cardElement.setAttribute('data-message', card.message);
+      cardElement.setAttribute('data-en-name', card.name_en);
+      cardElement.setAttribute('data-ar-name', card.name_ar);
+      cardElement.innerHTML = `
+        <div class="label">
+          <div class="ico">${card.icon}</div>
+          <div>
+            <div class="name" data-en="${card.name_en}" data-ar="${card.name_ar}">${currentLanguage === 'en' ? card.name_en : card.name_ar}</div>
+          </div>
+        </div>
+        <div class="code">${card.code}</div>
+      `;
+      
+      cardElement.addEventListener('click', function(e) {
+        const code = this.getAttribute('data-code');
+        const message = this.getAttribute('data-message');
+        
+        navigator.clipboard.writeText(code).then(() => {
+          const flash = document.getElementById('flash');
+          flash.textContent = currentLanguage === 'en' ? 'Copied ✅' : 'تم النسخ ✅';
+          flash.style.display = 'block';
+          
+          if (message && currentLanguage === 'ar') {
+            setTimeout(() => {
+              alert(message);
+            }, 100);
+          }
+          
+          setTimeout(() => { 
+            flash.style.display = 'none'; 
+          }, 1000);
+          
+          showFireEffect(code);
+          
+          createBubbles(e.clientX, e.clientY, 10);
+          
+        }).catch(() => {
+          alert(currentLanguage === 'en' ? 'Copy failed -- please allow clipboard permissions.' : 'فشل النسخ - يرجى السماح باستخدام الحافظة.');
+        });
+      });
+      
+      transferDropdown.appendChild(cardElement);
+    });
+
+    function createBubbles(x, y, count = 10) {
+      const colors = [
+        '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', 
+        '#ff9ff3', '#54a0ff', '#5f27cd', '#00d2d3', '#ff9f43',
+        '#a55eea', '#fd79a8', '#0984e3', '#00b894', '#e17055',
+        '#6c5ce7', '#fdcb6e', '#e84393', '#00cec9', '#fab1a0'
+      ];
+      
+      for(let i = 0; i < count; i++) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        
+        const size = Math.random() * 40 + 10;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 50 + Math.random() * 100;
+        
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance;
+        
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${x - size/2}px`;
+        bubble.style.top = `${y - size/2}px`;
+        bubble.style.background = `radial-gradient(circle, ${color} 0%, rgba(255,255,255,0) 70%)`;
+        bubble.style.boxShadow = `0 0 15px ${color}`;
+        bubble.style.setProperty('--tx', `${tx}px`);
+        bubble.style.setProperty('--ty', `${ty}px`);
+        bubble.style.animationDuration = `${0.8 + Math.random() * 0.7}s`;
+        
+        document.body.appendChild(bubble);
+        
+        setTimeout(() => {
+          if (bubble.parentNode) {
+            bubble.parentNode.removeChild(bubble);
+          }
+        }, 1500);
+      }
+    }
+
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        const code = card.getAttribute('data-code');
+        
+        navigator.clipboard.writeText(code).then(() => {
+          const flash = document.getElementById('flash');
+          flash.textContent = currentLanguage === 'en' ? 'Copied ✅' : 'تم النسخ ✅';
+          flash.style.display = 'block';
+          setTimeout(() => { 
+            flash.style.display = 'none'; 
+          }, 1000);
+          
+          showFireEffect(code);
+          
+          createBubbles(e.clientX, e.clientY, 10);
+          
+        }).catch(() => {
+          alert(currentLanguage === 'en' ? 'Copy failed -- please allow clipboard permissions.' : 'فشل النسخ - يرجى السماح باستخدام الحافظة.');
+        });
+      });
+    });
+
+    function showFireEffect(number) {
+      const fireEffect = document.getElementById('fireEffect');
+      const fireNumber = document.getElementById('fireNumber');
+      
+      fireNumber.textContent = number;
+      fireEffect.style.display = 'block';
+      
+      setTimeout(() => {
+        fireEffect.style.display = 'none';
+      }, 2000);
+    }
+
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+
+    searchInput.addEventListener('input', function() {
+      const searchTerm = this.value.toLowerCase().trim();
+      searchResults.innerHTML = '';
+
+      if (searchTerm.length < 2) return;
+
+      const cards = document.querySelectorAll('.card');
+      const matches = [];
+
+      cards.forEach(card => {
+        const nameElement = card.querySelector('.name');
+        const englishText = nameElement.getAttribute('data-en') || '';
+        const arabicText = nameElement.getAttribute('data-ar') || '';
+        const currentName = currentLanguage === 'en' ? englishText : arabicText;
+        const code = card.getAttribute('data-code');
+        
+        if (currentName.toLowerCase().includes(searchTerm) || code.includes(searchTerm)) {
+          matches.push({ name: currentName, code: code, element: card });
+        }
+      });
+
+      matches.forEach(match => {
+        const resultElement = document.createElement('div');
+        resultElement.className = 'search-result';
+        resultElement.innerHTML = `
+          <strong>${match.name}</strong><br>
+          <small>${currentLanguage === 'en' ? 'Code' : 'الكود'}: ${match.code}</small>
+        `;
+        
+        resultElement.addEventListener('click', () => {
+          match.element.click();
+          searchInput.value = '';
+          searchResults.innerHTML = '';
+        });
+        
+        searchResults.appendChild(resultElement);
+      });
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.innerHTML = '';
+      }
+    });
+  </script>
+</body>
+</html><script>function myFunction() {
+  alert("Button Clicked")
+}</script><style>body{
+  background-color:powderblue;
+}</style>
